@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "dev": "node dev-server.js"
+    "dev": "node scripts/build-media.js && node dev-server.js",
+    "build": "node scripts/build-media.js"
   },
   "engines": {
     "node": "22.x"

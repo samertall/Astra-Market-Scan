@@ -1,0 +1,12 @@
+import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const dir = new URL('../media-parts/', import.meta.url);
+const parts = readdirSync(dir).filter(x => /^concept-\d{3}$/.test(x)).sort();
+if (parts.length !== 13) throw new Error('Missing concept video parts');
+const video = Buffer.concat(parts.map(p => readFileSync(new URL(p, dir))));
+const expected = readFileSync(new URL('concept.sha256', dir), 'utf8').trim();
+if (createHash('sha256').update(video).digest('hex') !== expected) throw new Error('Concept video integrity check failed');
+const out = new URL('../public/media/', import.meta.url);
+mkdirSync(out, {recursive:true});
+writeFileSync(new URL('concept.mp4', out),video);
+console.log('Concept video assembled:',video.length,'bytes');

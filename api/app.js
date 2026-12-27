@@ -44,7 +44,7 @@ export default async function handler(req,res){
   const b=await input(req);
   if(action==='signup'||action==='login'){
     if(typeof b.email!=='string'||typeof b.password!=='string'||b.email.length>254||b.password.length>128||b.password.length<8)throw err('Please enter a valid email and password (8+ characters).');
-    const a=await auth(action==='signup'?'signup?redirect_to='+encodeURIComponent(E.PUBLIC_APP_URL||'https://astra-market-scan.samertall.com'):'token?grant_type=password',{email:b.email.trim(),password:b.password});if(!a.ok)throw err(action==='signup'?'Could not create account. Check the details or try signing in.':'Could not sign in. Check your email verification and password.',401);if(a.data.access_token&&a.data.user?.email_confirmed_at){session(res,a.data);return json(res,200,{ok:true})}if(action==='signup')return json(res,200,{confirmation:true});throw err('Please verify your email first.',401);
+    const a=await auth(action==='signup'?'signup?redirect_to='+encodeURIComponent((E.PUBLIC_APP_URL||'https://astra-market-scan.samertall.com').replace(/\/$/,'')+'/'):'token?grant_type=password',{email:b.email.trim(),password:b.password});if(!a.ok)throw err(action==='signup'?'Could not create account. Check the details or try signing in.':'Could not sign in. Check your email verification and password.',401);if(a.data.access_token&&a.data.user?.email_confirmed_at){session(res,a.data);return json(res,200,{ok:true})}if(action==='signup')return json(res,200,{confirmation:true});throw err('Please verify your email first.',401);
   }
   const u=await current(req,res);if(!u)throw err('Sign in with a verified account first.',401);
   if(action==='scan'){
@@ -62,3 +62,4 @@ export default async function handler(req,res){
   return json(res,404,{error:'Unknown action.'});
  }catch(e){return json(res,e.status||500,{error:e.status?e.message:'Service temporarily unavailable. Please try again.'})}
 }
+

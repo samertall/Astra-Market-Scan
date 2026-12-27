@@ -34,3 +34,12 @@ const form=E('form'),email=E('input'),pass=E('input'),label1=E('label','','Email
 $('#account').onclick=()=>account();
 $$('.buy').forEach(b=>b.onclick=()=>{if(!user){account();return}modal('Choose a payment method','Credits are added after confirmed payment.');const methods=config.paymentMethods||{};['stripe','paypal'].forEach(m=>{if(!methods[m])return;body.append(button(m==='stripe'?'Pay with card · Stripe':'PayPal','btn primary full',async()=>{try{const j=await api(m==='stripe'?'checkout':'paypal-create',{pack:b.dataset.pack,attempt:crypto.randomUUID()});location.assign(j.url)}catch(e){body.append(E('p','status error',e.message))}}))})});
 const query=new URLSearchParams(location.search);if(query.get('checkout')==='success'){modal('Payment submitted','Your balance updates after payment confirmation.');refresh()}if(query.get('paypal')==='return'&&query.get('token'))api('paypal-capture',{orderId:query.get('token')}).then(()=>{modal('Payment confirmed','Your credits have been added.');refresh()}).catch(e=>modal('Payment pending',e.message));
+
+
+const confirmation=new URLSearchParams(location.hash.slice(1));
+if(confirmation.has('access_token')||confirmation.has('error_code')||confirmation.get('type')==='signup'){
+  history.replaceState(null,'',location.pathname+location.search);
+  if(confirmation.has('error_code'))modal('Verification link unavailable','Please request a new verification link or try signing in.');
+  else modal('Email verified','You can now sign in with your email address and password.');
+  body.append(button('Sign in','btn primary full',()=>account(false)));
+}

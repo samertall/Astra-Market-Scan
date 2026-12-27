@@ -22,3 +22,4 @@ insert into public.market_payments(session_id,user_id,credits) values(p_session,
 insert into public.market_wallets(user_id,credits) values(p_user,1+p_credits) on conflict(user_id) do update set credits=public.market_wallets.credits+p_credits;return true;end;$$;
 revoke execute on function public.market_balance(uuid),public.market_reserve(uuid,uuid,integer),public.market_finish(uuid,boolean),public.market_fulfill(uuid,text,integer) from public,anon,authenticated;
 grant execute on function public.market_balance(uuid),public.market_reserve(uuid,uuid,integer),public.market_finish(uuid,boolean),public.market_fulfill(uuid,text,integer) to service_role;
+
